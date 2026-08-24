@@ -20,4 +20,22 @@ public class ArrayDeque61BTest {
 //         assertWithMessage("Found fields that are not array or primitives").that(badFields).isEmpty();
 //     }
 
+        @Test
+        public void addfirst(){
+            Deque61B<Integer> a=new ArrayDeque61B<>();
+            a.addFirst(0);
+            a.addFirst(1);
+            a.addFirst(2);
+            a.addLast(8);
+            a.addLast(9);
+            a.addLast(10);
+            a.addFirst(3);
+            a.addLast(11);
+            a.addFirst(4);
+            a.removeLast();
+            a.removeFirst();
+            assertThat(a.toList()).containsExactly(3,2,1,0,8,9,10).inOrder();
+            assertThat(a.size()).isEqualTo(7);
+        }
+
 }

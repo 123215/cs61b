@@ -85,6 +85,15 @@ public class Model {
      * */
     public boolean emptySpaceExists() {
         // TODO: Task 2. Fill in this function.
+        int a;
+        a=size();
+        for (int i=0;i<=a-1;i++){
+            for (int j=0;j<=a-1;j++){
+                if (tile(i,j)==null){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -95,6 +104,15 @@ public class Model {
      */
     public boolean maxTileExists() {
         // TODO: Task 3. Fill in this function.
+        int a;
+        a=size();
+        for (int i=0;i<=a-1;i++){
+            for (int j=0;j<=a-1;j++){
+                if (tile(i,j)!=null && tile(i,j).value()==MAX_PIECE){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -106,6 +124,31 @@ public class Model {
      */
     public boolean atLeastOneMoveExists() {
         // TODO: Fill in this function.
+        int a;
+        a=size();
+        if (emptySpaceExists()){
+            return true;
+        }
+        for (int i=0;i<=a-2;i++){
+            for (int j=0;j<=a-2;j++){
+                int prevx=tile(i,j).value();
+                int nextx=tile(i,j+1).value();
+                int prevy=tile(i,j).value();
+                int nexty=tile(i+1,j).value();
+                if (prevx==nextx || prevy==nexty){
+                    return true;
+                }
+                if (i==a-2 && j==a-2){
+                    int finalx=tile(i+1,j+1).value();
+                    int finaly=tile(i+1,j+1).value();
+                    int prefinaly=tile(i+1,j).value();
+                    int prefinalx=tile(i,j+1).value();
+                    if (finalx==prefinalx || finaly==prefinaly){
+                        return true;
+                    }
+                }
+            }
+        }
         return false;
     }
 
@@ -129,6 +172,26 @@ public class Model {
         int targetY = y;
 
         // TODO: Tasks 5, 6, and 10. Fill in this function.
+        Tile nextTile;
+        if (y==size()-1){
+            nextTile=null;
+        }else{
+            nextTile=board.tile(x,y+1);
+        }
+        while (nextTile==null && targetY<=size()-2){
+            targetY+=1;
+            if (targetY+1<=size()-1){
+            nextTile = board.tile(x, targetY + 1);
+            }
+        }
+        if (nextTile!=null && nextTile.value()==myValue && !currTile.wasMerged() && !nextTile.wasMerged()){
+            board.move(x,targetY+1,currTile);
+            score+=2*nextTile.value();
+        }else if(targetY==y){
+            return;
+        } else {
+            board.move(x,targetY,currTile);
+        }
     }
 
     /** Handles the movements of the tilt in column x of the board
@@ -138,10 +201,24 @@ public class Model {
      * */
     public void tiltColumn(int x) {
         // TODO: Task 7. Fill in this function.
+        int a;
+        a=size();
+        Tile ct;
+        for (int i=a-1;i>=0;i--) {
+            ct = board.tile(x, i);
+            if (ct != null) {
+                moveTileUpAsFarAsPossible(x, i);
+            }
+        }
     }
 
     public void tilt(Side side) {
         // TODO: Tasks 8 and 9. Fill in this function.
+        board.setViewingPerspective(side);
+        for (int i=0;i<=size()-1;i++){
+            tiltColumn(i);
+        }
+        board.setViewingPerspective(Side.NORTH);
     }
 
     /** Tilts every column of the board toward SIDE.
