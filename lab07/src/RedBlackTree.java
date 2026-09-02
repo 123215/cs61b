@@ -51,6 +51,23 @@ public class RedBlackTree<T extends Comparable<T>> {
      */
     void flipColors(RBTreeNode<T> node) {
         // TODO: YOUR CODE HERE
+        if (node.isBlack){
+            node.isBlack=false;
+            if (node.left!=null){
+                node.left.isBlack=true;
+            }
+            if (node.right!=null){
+                node.right.isBlack=true;
+            }
+        }else{
+            node.isBlack=true;
+            if (node.left!=null){
+                node.left.isBlack=false;
+            }
+            if (node.right!=null){
+                node.right.isBlack=false;
+            }
+        }
     }
 
     /**
@@ -62,7 +79,14 @@ public class RedBlackTree<T extends Comparable<T>> {
      */
     RBTreeNode<T> rotateRight(RBTreeNode<T> node) {
         // TODO: YOUR CODE HERE
-        return null;
+        boolean b=node.isBlack;
+        node.isBlack=false;
+        node.left.isBlack=b;
+        RBTreeNode<T> main=node.left;
+        RBTreeNode<T> sright=main.right;
+        node.left=sright;
+        main.right=node;
+        return main;
     }
 
     /**
@@ -74,7 +98,14 @@ public class RedBlackTree<T extends Comparable<T>> {
      */
     RBTreeNode<T> rotateLeft(RBTreeNode<T> node) {
         // TODO: YOUR CODE HERE
-        return null;
+        boolean b=node.isBlack;
+        node.isBlack=false;
+        node.right.isBlack=b;
+        RBTreeNode<T> main=node.right;
+        RBTreeNode<T> sleft=main.left;
+        node.right=sleft;
+        main.left=node;
+        return main;
     }
 
     /**
@@ -115,7 +146,48 @@ public class RedBlackTree<T extends Comparable<T>> {
 
         // TODO: Color flip
 
-        return null; //fix this return statement
+        RBTreeNode<T> rnode=new RBTreeNode<T>(false,item);
+
+        if (node!=null) {
+            int cmp = item.compareTo(node.item);
+            if (cmp < 0) {
+                node.left = insert(node.left, item);
+            } else {
+                node.right = insert(node.right, item);
+            }
+        }else{
+            return rnode;
+        }
+
+        if (node.right!=null && node.isBlack==true && node.right.isBlack==false){
+            if (node.left!=null && !node.left.isBlack){
+                flipColors(node);
+            }else{node=rotateLeft(node);
+        }}
+
+
+
+        if (node.left!=null && node.left.left!=null && !node.left.isBlack&& !node.left.left.isBlack){
+            node=rotateRight(node);
+            flipColors(node);
+        }
+
+        if (node.left!=null && node.left.right!=null && !node.left.isBlack&& !node.left.right.isBlack){
+            node.left=rotateLeft(node.left);
+            node=rotateRight(node);
+            flipColors(node);
+        }
+
+        return node; //fix this return statement
+    }
+
+    public void printtree(RBTreeNode<T> node,int d){
+        if (node==null){
+            return;
+        }
+        System.out.println(" ".repeat(d)+node.item+" "+node.isBlack);
+        printtree(node.left,d+1);
+        printtree(node.right,d+1);
     }
 
 }

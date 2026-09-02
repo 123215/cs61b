@@ -1,6 +1,10 @@
 package ngrams;
 
+import edu.princeton.cs.algs4.In;
+import org.antlr.v4.runtime.tree.Tree;
+
 import java.util.Collection;
+import java.util.TreeMap;
 
 import static ngrams.TimeSeries.MAX_YEAR;
 import static ngrams.TimeSeries.MIN_YEAR;
@@ -18,12 +22,42 @@ import static ngrams.TimeSeries.MIN_YEAR;
 public class NGramMap {
 
     // TODO: Add any necessary static/instance variables.
-
+    public In in1;
+    public In in2;
+    public TreeMap<String,TimeSeries> wordmap=new TreeMap<>();
+    public TimeSeries time=new TimeSeries();
     /**
      * Constructs an NGramMap from WORDSFILENAME and COUNTSFILENAME.
      */
     public NGramMap(String wordsFilename, String countsFilename) {
         // TODO: Fill in this constructor. See the "NGramMap Tips" section of the spec for help.
+        int i=0;
+        in1=new In(wordsFilename);
+        in2=new In(countsFilename);
+        TimeSeries wordtime=new TimeSeries();
+        String preword=null;
+        while (!in1.isEmpty()){
+            i+=1;
+            String nextline= in1.readLine();
+            String[] splitline=nextline.split("\t");
+            String word=splitline[0];
+            if (i>=2){
+                if (!word.equals(preword)){
+                    wordmap.put(preword,wordtime);
+                    wordtime=new TimeSeries();
+                }
+            }
+            wordtime.put(Integer.parseInt(splitline[1]),Double.parseDouble(splitline[2]));
+            preword=splitline[0];
+        }
+        while (!in2.isEmpty()){
+            i+=1;
+            String nextline= in2.readLine();
+            String[] splitline=nextline.split(",");
+            Integer year=Integer.parseInt(splitline[0]);
+            Double total=Double.parseDouble(splitline[1]);
+            time.put(year,total);
+        }
     }
 
     /**
@@ -35,7 +69,8 @@ public class NGramMap {
      */
     public TimeSeries countHistory(String word, int startYear, int endYear) {
         // TODO: Fill in this method.
-        return null;
+        TimeSeries wordhistory=new TimeSeries(wordmap.get(word),startYear,endYear);
+        return wordhistory;
     }
 
     /**
@@ -46,7 +81,8 @@ public class NGramMap {
      */
     public TimeSeries countHistory(String word) {
         // TODO: Fill in this method.
-        return null;
+        TimeSeries wordhistory=wordmap.get(word);
+        return wordhistory;
     }
 
     /**
@@ -54,7 +90,7 @@ public class NGramMap {
      */
     public TimeSeries totalCountHistory() {
         // TODO: Fill in this method.
-        return null;
+        return time;
     }
 
     /**
@@ -63,8 +99,10 @@ public class NGramMap {
      * TimeSeries.
      */
     public TimeSeries weightHistory(String word, int startYear, int endYear) {
-        // TODO: Fill in this method.
-        return null;
+        // TODO: Fill in this method,
+        TimeSeries splittime=new TimeSeries(time,startYear,endYear);
+        TimeSeries splitwordtime=new TimeSeries(wordmap.get(word),startYear,endYear);
+        return splitwordtime.dividedBy(splittime);
     }
 
     /**
@@ -74,7 +112,7 @@ public class NGramMap {
      */
     public TimeSeries weightHistory(String word) {
         // TODO: Fill in this method.
-        return null;
+        return wordmap.get(word).dividedBy(time);
     }
 
     /**
@@ -85,7 +123,12 @@ public class NGramMap {
     public TimeSeries summedWeightHistory(Collection<String> words,
                                           int startYear, int endYear) {
         // TODO: Fill in this method.
-        return null;
+        TimeSeries totalword=new TimeSeries();
+        for (String word:words){
+            TimeSeries t=new TimeSeries(wordmap.get(word),startYear,endYear);
+            totalword=totalword.plus(t);
+        }
+        return totalword.dividedBy(new TimeSeries(time,startYear,endYear));
     }
 
     /**
@@ -94,7 +137,11 @@ public class NGramMap {
      */
     public TimeSeries summedWeightHistory(Collection<String> words) {
         // TODO: Fill in this method.
-        return null;
+        TimeSeries totalword=new TimeSeries();
+        for (String word:words){
+            totalword.plus(wordmap.get(word));
+        }
+        return totalword.dividedBy(time);
     }
 
     // TODO: Add any private helper methods.

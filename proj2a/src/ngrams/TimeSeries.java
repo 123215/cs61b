@@ -1,7 +1,6 @@
 package ngrams;
 
-import java.util.List;
-import java.util.TreeMap;
+import java.util.*;
 
 /**
  * An object for mapping a year number (e.g. 1996) to numerical data. Provides
@@ -16,7 +15,6 @@ public class TimeSeries extends TreeMap<Integer, Double> {
      * MIN_YEAR and MAX_YEAR here. */
     public static final int MIN_YEAR = 1400;
     public static final int MAX_YEAR = 2100;
-
     /**
      * Constructs a new empty TimeSeries.
      */
@@ -31,6 +29,11 @@ public class TimeSeries extends TreeMap<Integer, Double> {
     public TimeSeries(TimeSeries ts, int startYear, int endYear) {
         super();
         // TODO: Fill in this constructor.
+        for (int i:ts.keySet()){
+            if (i>=startYear && i<=endYear){
+            put(i,ts.get(i));
+            }
+        }
     }
 
     /**
@@ -38,7 +41,11 @@ public class TimeSeries extends TreeMap<Integer, Double> {
      */
     public List<Integer> years() {
         // TODO: Fill in this method.
-        return null;
+        List<Integer> keys=new ArrayList<>();
+        for (int i:keySet()){
+            keys.add(i);
+        }
+        return keys;
     }
 
     /**
@@ -47,7 +54,11 @@ public class TimeSeries extends TreeMap<Integer, Double> {
      */
     public List<Double> data() {
         // TODO: Fill in this method.
-        return null;
+        List<Double> values=new ArrayList<>();
+        for (int i:keySet()){
+            values.add(get(i));
+        }
+        return values;
     }
 
     /**
@@ -60,8 +71,33 @@ public class TimeSeries extends TreeMap<Integer, Double> {
      * should store the value from the TimeSeries that contains that year.
      */
     public TimeSeries plus(TimeSeries ts) {
-        // TODO: Fill in this method.
-        return null;
+        // TODO: Fill in this method
+        TimeSeries tmap = new TimeSeries();
+        Iterator<Integer> s1=keySet().iterator();
+        Iterator<Integer> s2=ts.keySet().iterator();
+        Integer i=s1.hasNext()? s1.next():null;
+        Integer j=s2.hasNext()? s2.next():null;
+        while (i!=null || j!=null){
+            if (i==null){
+                tmap.put(j,ts.get(j));
+                j=s2.hasNext()? s2.next():null;
+            }else if (j==null){
+                tmap.put(i,get(i));
+                i=s1.hasNext()? s1.next():null;
+            }else{
+            if (i>j) {
+                tmap.put(j,ts.get(j));
+                j=s2.hasNext()? s2.next():null;
+            }else if (i<j){
+                tmap.put(i,get(i));
+                i=s1.hasNext()? s1.next():null;
+            }else{
+                tmap.put(i,get(i)+ts.get(j));
+                i=s1.hasNext()? s1.next():null;
+                j=s2.hasNext()? s2.next():null;
+            }
+        }}
+        return tmap;
     }
 
     /**
@@ -75,7 +111,28 @@ public class TimeSeries extends TreeMap<Integer, Double> {
      */
     public TimeSeries dividedBy(TimeSeries ts) {
         // TODO: Fill in this method.
-        return null;
+        TimeSeries tmap = new TimeSeries();
+        Iterator<Integer> s1=keySet().iterator();
+        Iterator<Integer> s2=ts.keySet().iterator();
+        Integer i=s1.hasNext()? s1.next():null;
+        Integer j=s2.hasNext()? s2.next():null;
+        while (i!=null || j!=null){
+            if (i==null){
+                j=s2.hasNext()? s2.next():null;
+            }else if (j==null){
+                throw new IllegalArgumentException();
+            }else{
+                if (i>j) {
+                    j=s2.hasNext()? s2.next():null;
+                }else if (i<j){
+                    throw new IllegalArgumentException();
+                }else{
+                    tmap.put(i,get(i)/ts.get(j));
+                    i=s1.hasNext()? s1.next():null;
+                    j=s2.hasNext()? s2.next():null;
+                }
+            }}
+        return tmap;
     }
 
     // TODO: Add any private helper methods.

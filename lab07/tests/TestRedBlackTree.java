@@ -119,7 +119,7 @@ public class TestRedBlackTree {
             └── (15)
 
          */
-
+        rbtree.printtree(rbtree.root,0);
         // root
         assertThat(rbtree.root).isNotNull();
         assertThat(rbtree.root.isBlack).isTrue();
@@ -317,7 +317,7 @@ public class TestRedBlackTree {
                 └── (11)
 
          */
-
+        rbtree.printtree(rbtree.root,0);
         // root
         assertThat(rbtree.root).isNotNull();
         assertThat(rbtree.root.isBlack).isTrue();
